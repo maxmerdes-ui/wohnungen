@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Wohnungen NB">
+<meta name="theme-color" content="#ffffff">
+<title>Wohnungssuche Nürnberg</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#fff;--bg2:#f5f5f2;--bg3:#eeecea;
+  --text:#1a1a1a;--text2:#666;--text3:#aaa;
+  --border:#ddd;--border2:#ccc;
+  --purple-bg:#EEEDFE;--purple:#3C3489;--purple-mid:#7F77DD;
+  --amber-bg:#FAEEDA;--amber:#633806;
+  --green-bg:#EAF3DE;--green:#27500A;
+  --red-bg:#FCEBEB;--red:#791F1F;
+  --radius:10px;--radius-sm:7px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#3a3a3c;
+    --text:#f2f2f7;--text2:#aeaeb2;--text3:#636366;
+    --border:#3a3a3c;--border2:#48484a;
+    --purple-bg:#26215C;--purple:#AFA9EC;
+    --amber-bg:#412402;--amber:#FAC775;
+    --green-bg:#173404;--green:#C0DD97;
+    --red-bg:#501313;--red:#F09595;
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;background:var(--bg);color:var(--text);font-size:16px;min-height:100vh;padding-bottom:80px}
+h1{font-size:22px;font-weight:600}
+.header{padding:16px 16px 8px;display:flex;justify-content:space-between;align-items:flex-start}
+.header-sub{font-size:13px;color:var(--text2);margin-top:2px}
+.metrics{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;padding:0 16px 16px}
+.metric{background:var(--bg2);border-radius:var(--radius-sm);padding:10px 8px}
+.metric .lbl{font-size:10px;color:var(--text2);margin-bottom:2px}
+.metric .val{font-size:17px;font-weight:600}
+.tabs{display:flex;border-bottom:1px solid var(--border);padding:0 16px;overflow-x:auto;gap:0}
+.tab{border:none;background:none;font-family:inherit;font-size:14px;font-weight:400;color:var(--text2);border-bottom:2px solid transparent;padding:10px 14px;cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+.tab.active{color:var(--text);border-bottom:2px solid var(--text);font-weight:600}
+.content{padding:14px 16px}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.apt-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.apt-title{font-size:15px;font-weight:600}
+.apt-meta{font-size:12px;color:var(--text2);margin-top:3px;line-height:1.4}
+.price{font-size:18px;font-weight:700;text-align:right;white-space:nowrap}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px}
+.badge-fav{background:var(--purple-bg);color:var(--purple)}
+.badge-view{background:var(--amber-bg);color:var(--amber)}
+.badge-yes{background:var(--green-bg);color:var(--green)}
+.badge-no{background:var(--red-bg);color:var(--red)}
+.badge-offen{background:var(--bg3);color:var(--text2)}
+.bar-wrap{background:var(--bg3);border-radius:3px;height:5px;margin:8px 0;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;background:var(--purple-mid)}
+.note{font-size:12px;color:var(--text2);font-style:italic;margin:6px 0 8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--border2);background:none;color:var(--text);border-radius:var(--radius-sm);padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:500}
+.btn-primary{background:var(--text);color:var(--bg);border-color:transparent}
+.btn-danger{color:var(--red);border-color:var(--red-bg)}
+.btn-link{color:var(--purple);border-color:var(--purple-bg);background:var(--purple-bg);text-decoration:none;display:inline-block}
+.form-group{margin-bottom:12px}
+.form-label{font-size:12px;color:var(--text2);margin-bottom:4px;display:block}
+.form-input{width:100%;font-family:inherit;font-size:15px;color:var(--text);background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;outline:none;-webkit-appearance:none}
+.form-input:focus{border-color:var(--purple-mid)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.compare-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+.compare-card.best{border:2px solid var(--purple-mid)}
+.best-label{font-size:11px;font-weight:600;color:var(--purple-mid);margin-bottom:6px}
+.compare-title{font-size:14px;font-weight:600;margin-bottom:8px}
+.compare-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid var(--border)}
+.compare-row:last-child{border-bottom:none}
+.compare-lbl{color:var(--text2)}
+.hi{font-weight:700;color:var(--purple-mid)}
+.empty{text-align:center;padding:40px 16px;color:var(--text3);font-size:14px}
+.fab{position:fixed;bottom:24px;right:16px;width:56px;height:56px;border-radius:50%;background:var(--text);color:var(--bg);border:none;font-size:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,0.2);z-index:100}
+.confirm-row{display:flex;gap:8px;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Wohnungssuche</h1>
+    <div class="header-sub">Nürnberg</div>
+  </div>
+  <button class="btn btn-primary" onclick="openAdd()">+ Neu</button>
+</div>
+
+<div class="metrics" id="metrics"></div>
+
+<div class="tabs">
+  <button class="tab active" id="tab-btn-list" onclick="showTab('list')">Merkliste</button>
+  <button class="tab" id="tab-btn-compare" onclick="showTab('compare')">Vergleich</button>
+</div>
+
+<div class="content">
+  <div id="tab-list"></div>
+  <div id="tab-compare" style="display:none"></div>
+  <div id="tab-add" style="display:none">
+    <div class="card" style="border:none;background:none;padding:0">
+      <div class="form-grid">
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Adresse</label>
+          <input class="form-input" id="f-addr" placeholder="z.B. Fuchsstraße 20">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Stadtteil</label>
+          <input class="form-input" id="f-viertel" placeholder="z.B. Muggenhof">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-input" id="f-status">
+            <option value="offen">Offen</option>
+            <option value="favorit">Favorit</option>
+            <option value="besichtigung">Besichtigung</option>
+            <option value="beworben">Beworben</option>
+            <option value="absage">Absage</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Kaltmiete (€)</label>
+          <input class="form-input" id="f-miete" type="number" inputmode="numeric" placeholder="1500">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Größe (m²)</label>
+          <input class="form-input" id="f-groesse" type="number" inputmode="numeric" placeholder="105">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Zimmer</label>
+          <input class="form-input" id="f-zimmer" type="number" inputmode="numeric" placeholder="3">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Besonderheiten</label>
+          <input class="form-input" id="f-extra" placeholder="z.B. Altbau, Balkon, EG">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">ImmoScout-Link</label>
+          <input class="form-input" id="f-link" type="url" placeholder="https://...">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Notizen</label>
+          <textarea class="form-input" id="f-notes" rows="3" placeholder="Eindrücke, Vor-/Nachteile..."></textarea>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <button class="btn btn-primary" onclick="saveApt()">Speichern</button>
+        <button class="btn" onclick="cancelAdd()">Abbrechen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STATUS_LABELS={favorit:'Favorit',besichtigung:'Besichtigung',beworben:'Beworben',absage:'Absage',offen:'Offen'};
+const STATUS_BADGE={favorit:'badge-fav',besichtigung:'badge-view',beworben:'badge-yes',absage:'badge-no',offen:'badge-offen'};
+const STATUS_ORDER={favorit:0,besichtigung:1,beworben:2,offen:3,absage:4};
+const SEED=[{id:1,addr:'Fuchsstraße 20, Muggenhof',viertel:'Muggenhof',miete:1500,groesse:105,zimmer:3,status:'favorit',link:'',extra:'Historisches Straßenbahndepot, Altbau',notes:'Ca. 14,3 €/m². Nähe Kläranlage prüfen. Verhandlungspotenzial vorhanden.'}];
+let apts=[],editId=null,activeTab='list',confirmId=null;
+
+function load(){
+  try{const d=localStorage.getItem('wohnungen_nb');apts=d?JSON.parse(d):SEED;}catch(e){apts=SEED;}
+  renderAll();
+}
+function persist(){try{localStorage.setItem('wohnungen_nb',JSON.stringify(apts));}catch(e){}}
+
+function showTab(t){
+  activeTab=t;
+  ['list','compare','add'].forEach(k=>{
+    document.getElementById('tab-'+k).style.display=k===t?'':'none';
+    const btn=document.getElementById('tab-btn-'+k);
+    if(btn){btn.classList.toggle('active',k===t);}
+  });
+  renderAll();
+}
+
+function openAdd(){editId=null;clearForm();showTab('add');}
+function cancelAdd(){showTab('list');}
+
+function clearForm(){
+  ['addr','viertel','miete','groesse','zimmer','extra','link','notes'].forEach(k=>document.getElementById('f-'+k).value='');
+  document.getElementById('f-status').value='offen';
+}
+
+function fillForm(a){
+  document.getElementById('f-addr').value=a.addr||'';
+  document.getElementById('f-viertel').value=a.viertel||'';
+  document.getElementById('f-miete').value=a.miete||'';
+  document.getElementById('f-groesse').value=a.groesse||'';
+  document.getElementById('f-zimmer').value=a.zimmer||'';
+  document.getElementById('f-status').value=a.status||'offen';
+  document.getElementById('f-extra').value=a.extra||'';
+  document.getElementById('f-link').value=a.link||'';
+  document.getElementById('f-notes').value=a.notes||'';
+}
+
+function saveApt(){
+  const addr=document.getElementById('f-addr').value.trim();
+  if(!addr){alert('Bitte Adresse eingeben.');return;}
+  const d={addr,viertel:document.getElementById('f-viertel').value.trim(),miete:parseFloat(document.getElementById('f-miete').value)||0,groesse:parseFloat(document.getElementById('f-groesse').value)||0,zimmer:parseInt(document.getElementById('f-zimmer').value)||0,status:document.getElementById('f-status').value,extra:document.getElementById('f-extra').value.trim(),link:document.getElementById('f-link').value.trim(),notes:document.getElementById('f-notes').value.trim()};
+  if(editId){apts=apts.map(a=>a.id===editId?{...a,...d}:a);editId=null;}
+  else{apts.push({...d,id:Date.now()});}
+  persist();showTab('list');
+}
+
+function editApt(id){
+  const a=apts.find(x=>x.id===id);if(!a)return;
+  editId=id;fillForm(a);
+  document.getElementById('tab-add').style.display='';
+  document.getElementById('tab-list').style.display='none';
+  document.getElementById('tab-compare').style.display='none';
+  activeTab='add';
+}
+
+function askDelete(id){confirmId=id;renderList();}
+function cancelDelete(){confirmId=null;renderList();}
+function doDelete(id){apts=apts.filter(a=>a.id!==id);confirmId=null;persist();renderAll();}
+
+function fmt(n){return Number(n).toLocaleString('de-DE');}
+
+function renderMetrics(){
+  const total=apts.length,favs=apts.filter(a=>a.status==='favorit').length;
+  const avgM=apts.length?Math.round(apts.reduce((s,a)=>s+(a.miete||0),0)/apts.length):null;
+  const vq=apts.filter(a=>a.miete&&a.groesse);
+  const avgQ=vq.length?(vq.reduce((s,a)=>s+a.miete/a.groesse,0)/vq.length).toFixed(2):null;
+  document.getElementById('metrics').innerHTML=`
+    <div class="metric"><div class="lbl">Gesamt</div><div class="val">${total}</div></div>
+    <div class="metric"><div class="lbl">Favoriten</div><div class="val">${favs}</div></div>
+    <div class="metric"><div class="lbl">Ø Miete</div><div class="val">${avgM?fmt(avgM)+'€':'–'}</div></div>
+    <div class="metric"><div class="lbl">Ø €/m²</div><div class="val">${avgQ?avgQ+'€':'–'}</div></div>`;
+}
+
+function renderList(){
+  const el=document.getElementById('tab-list');
+  if(!apts.length){el.innerHTML='<div class="empty">Noch keine Wohnungen eingetragen.<br>Tippe auf + Neu.</div>';return;}
+  const sorted=[...apts].sort((a,b)=>(STATUS_ORDER[a.status]??3)-(STATUS_ORDER[b.status]??3));
+  const maxM=Math.max(...apts.map(a=>a.miete||0));
+  el.innerHTML=sorted.map(a=>{
+    const sqm=a.groesse?(a.miete/a.groesse).toFixed(2):null;
+    const pct=maxM?Math.round((a.miete||0)/maxM*100):0;
+    const meta=[a.viertel,a.zimmer?a.zimmer+' Zi.':null,a.groesse?a.groesse+' m²':null,sqm?sqm+' €/m²':null].filter(Boolean).join(' · ');
+    if(confirmId===a.id)return`<div class="card"><div style="font-size:14px;margin-bottom:10px">Wohnung <strong>${a.addr}</strong> wirklich entfernen?</div><div class="confirm-row"><button class="btn btn-danger" onclick="doDelete(${a.id})">Ja, entfernen</button><button class="btn" onclick="cancelDelete()">Abbrechen</button></div></div>`;
+    return`<div class="card">
+      <div class="apt-row">
+        <div style="flex:1;min-width:0">
+          <div class="apt-title">${a.addr}</div>
+          <div class="apt-meta">${meta}</div>
+          ${a.extra?`<div class="apt-meta">${a.extra}</div>`:''}
+        </div>
+        <div style="flex-shrink:0;text-align:right">
+          <div class="price">${a.miete?fmt(a.miete)+' €':'–'}</div>
+          <div style="margin-top:4px"><span class="badge ${STATUS_BADGE[a.status]||'badge-offen'}">${STATUS_LABELS[a.status]||a.status}</span></div>
+        </div>
+      </div>
+      ${a.miete?`<div class="bar-wrap"><div class="bar-fill" style="width:${pct}%"></div></div>`:''}
+      ${a.notes?`<div class="note">${a.notes}</div>`:''}
+      <div class="actions">
+        <button class="btn" onclick="editApt(${a.id})">Bearbeiten</button>
+        ${a.link?`<a href="${a.link}" class="btn btn-link">Inserat ↗</a>`:''}
+        <button class="btn btn-danger" onclick="askDelete(${a.id})">Entfernen</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderCompare(){
+  const el=document.getElementById('tab-compare');
+  const valid=apts.filter(a=>a.miete&&a.groesse);
+  if(valid.length<2){el.innerHTML='<div class="empty">Mindestens 2 Wohnungen mit Preis & Größe nötig.</div>';return;}
+  const bestSqm=Math.min(...valid.map(a=>a.miete/a.groesse));
+  el.innerHTML=valid.map(a=>{
+    const sqm=(a.miete/a.groesse).toFixed(2);
+    const best=parseFloat(sqm)===parseFloat(bestSqm.toFixed(2));
+    return`<div class="compare-card ${best?'best':''}">
+      ${best?'<div class="best-label">Bestes €/m²</div>':''}
+      <div class="compare-title">${a.addr}</div>
+      <div class="compare-row"><span class="compare-lbl">Kaltmiete</span><span ${best?'class="hi"':''}>${fmt(a.miete)} €</span></div>
+      <div class="compare-row"><span class="compare-lbl">Größe</span><span>${a.groesse} m²</span></div>
+      <div class="compare-row"><span class="compare-lbl">Zimmer</span><span>${a.zimmer||'–'}</span></div>
+      <div class="compare-row"><span class="compare-lbl">€/m²</span><span ${best?'class="hi"':''}>${sqm} €</span></div>
+      <div class="compare-row"><span class="compare-lbl">Status</span><span><span class="badge ${STATUS_BADGE[a.status]||'badge-offen'}">${STATUS_LABELS[a.status]||a.status}</span></span></div>
+    </div>`;
+  }).join('');
+}
+
+function renderAll(){renderMetrics();if(activeTab==='list')renderList();if(activeTab==='compare')renderCompare();}
+load();
+</script>
+</body>
+</html>
